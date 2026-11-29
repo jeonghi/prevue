@@ -3,6 +3,9 @@ import type { RenderError, UINode, UITree } from '../protocol.ts';
 export interface WebRequest {
   previewId: string;
   exportName: string;
+  format?: 'csf';
+  storyTitle?: string;
+  projectAnnotationsUrl?: string;
   moduleUrl: string;
   providerUrl?: string;
   generation: number;

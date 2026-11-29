@@ -155,8 +155,11 @@ test('shipped fixtures expose the three order states and all interactive example
   const variants = descriptors.filter(item => item.source.file === 'OrderCard.preview.tsx');
   assert.deepEqual(variants.map(item => item.name), ['Default', 'Loading', 'Error']);
   assert.deepEqual(variants[0].viewport, { width: 360, height: 320 });
-  assert.deepEqual(descriptors.slice(3).map(item => item.name),
+  assert.deepEqual(descriptors.filter(item => item.source.file === 'examples/Controls.preview.tsx').map(item => item.name),
     ['Button', 'TextInput', 'List', 'ScrollView', 'Modal', 'Empty', 'Dark', 'Navigation']);
+  const story = descriptors.find(item => item.source.file === 'examples/DeliveryReceipt.stories.jsx');
+  assert.equal(story?.format, 'csf');
+  assert.equal(story?.source.exportName, 'NightDelivery');
   assert.equal(descriptors.find(item => item.name === 'Dark')?.theme, 'dark');
   assert.equal(await findProject(path.join(root, 'examples')), await realpath(root));
   const manifest = JSON.parse(await readFile(path.join(root, 'package.json'), 'utf8'));
