@@ -2,6 +2,7 @@ import React, { createContext } from 'react';
 
 const metaKeys = ['title', 'id', 'component', 'args', 'render', 'decorators', 'parameters'];
 const storyKeys = ['name', 'storyName', 'args', 'render', 'decorators', 'parameters'];
+const projectKeys = ['args', 'decorators', 'parameters'];
 const addonParameters = new Set([
   'a11y', 'actions', 'backgrounds', 'chromatic', 'controls', 'docs', 'highlight',
   'measure', 'msw', 'options', 'outline', 'react', 'test', 'viewport',
@@ -25,13 +26,22 @@ function isRecord(value) {
     [Object.prototype, null].includes(Object.getPrototypeOf(value));
 }
 
-function mergeParameters(base, next) {
-  const overrides = Object.entries(next).map(([key, value]) => {
-    const old = Object.hasOwn(base, key) ? base[key] : undefined;
-    if (isRecord(old) && isRecord(value)) return [key, mergeParameters(old, value)];
-    return [key, value === undefined ? old : value];
-  });
-  return { ...base, ...Object.fromEntries(overrides) };
+function mergeParameters(...levels) {
+  const keys = new Set(levels.flatMap(level => Object.keys(level)));
+  return Object.fromEntries(Array.from(keys, key => {
+    const values = levels.filter(level => Object.hasOwn(level, key)).map(level => level[key]).filter(value => value !== undefined);
+    return [key, values.length > 1 && values.every(isRecord) ? mergeParameters(...values) : values.at(-1)];
+  }));
+}
+
+function projectAnnotations(module) {
+  if (!module) return {};
+  const { default: defaults = {}, ...named } = module;
+  if (!isRecord(defaults)) unsupported('project annotations must be an object or named exports.');
+  for (const key of Object.keys(named)) {
+    if (Object.hasOwn(defaults, key) && defaults[key] !== named[key]) unsupported('ambiguous project annotation ' + key);
+  }
+  return { ...named, ...defaults };
 }
 
 function decorators(value) {
@@ -89,23 +99,24 @@ const layouts = {
   centered: { ...canvas, padding: '1rem', justifyContent: 'center', alignItems: 'center' },
 };
 
-export function storyDefinition(module, { exportName, storyTitle }) {
+export function storyDefinition(module, { exportName, storyTitle }, projectModule) {
   const meta = module.default;
   const story = module[exportName];
+  const project = projectAnnotations(projectModule);
   if (!isRecord(meta) || (!isRecord(story) && typeof story !== 'function')) invalid('CSF needs default meta and a named story.');
-  for (const [annotations, keys] of [[meta, metaKeys], [story, storyKeys]]) {
-    for (const key of Object.keys(annotations)) if (!keys.includes(key)) unsupported('annotation ' + key);
+  for (const [annotations, keys, scope] of [[project, projectKeys, 'project'], [meta, metaKeys, 'meta'], [story, storyKeys, 'story']]) {
+    for (const key of Object.keys(annotations)) if (!keys.includes(key)) unsupported(scope + ' annotation ' + key);
     for (const key of ['args', 'parameters']) {
       if (annotations[key] !== undefined && !isRecord(annotations[key])) invalid('CSF ' + key + ' must be an object.');
     }
   }
-  const parameters = mergeParameters(meta.parameters ?? {}, story.parameters ?? {});
+  const parameters = mergeParameters(project.parameters ?? {}, meta.parameters ?? {}, story.parameters ?? {});
   for (const key of Object.keys(parameters)) {
     if (addonParameters.has(key) || key.startsWith('__')) unsupported('parameter ' + key);
   }
   const layout = parameters.layout === undefined ? 'padded' : parameters.layout;
   if (typeof layout !== 'string' || !Object.hasOwn(layouts, layout)) unsupported('layout ' + String(layout));
-  const args = { ...meta.args, ...story.args };
+  const args = { ...project.args, ...meta.args, ...story.args };
   const label = exportLabel(exportName);
   const title = meta.title ?? storyTitle;
   const identifier = meta.id ?? title;
@@ -121,7 +132,7 @@ export function storyDefinition(module, { exportName, storyTitle }) {
   if (!render && !meta.component) invalid('CSF needs a render function or a meta component.');
   const prepared = {
     render: render ?? ((props, ctx) => React.createElement(ctx.component, props)),
-    decorators: [...decorators(story.decorators), ...decorators(meta.decorators)],
+    decorators: [...decorators(story.decorators), ...decorators(meta.decorators), ...decorators(project.decorators)],
   };
   return {
     render() {

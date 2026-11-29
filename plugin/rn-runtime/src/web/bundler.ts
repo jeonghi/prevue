@@ -15,6 +15,7 @@ import { projectMocks } from './mocks.ts';
 import { createHostInspector, type SourceIndex } from './inspector.ts';
 import { WebError, type WebRequest } from './bridge.ts';
 import { SavedFiles } from './saved-files.ts';
+import { storybookPreview, storybookProjectPreview } from './storybook-project.ts';
 
 export interface WebBundler {
   entry: string;
@@ -57,6 +58,7 @@ export async function startBundler(context: ProjectContext): Promise<WebBundler>
   const sdkId = id('sdk.js');
   const inspector = createHostInspector();
   const saves = new SavedFiles();
+  const projectModules = new Set<string>();
   const sharedDirectories = new Set<string>();
   let revision = 0;
   const requestedAt = new WeakMap<IncomingMessage, number>();
@@ -167,11 +169,13 @@ export async function startBundler(context: ProjectContext): Promise<WebBundler>
         ].join('\n');
         return { code: code + '\n' + refresh, map: map ?? null };
       }
+      const annotations = projectModules.has(file) || storybookPreview.test(file);
+      if (annotations) code += '\nif (import.meta.hot) import.meta.hot.accept();';
       // Metro projects often author JSX in .js files.
       if (file.endsWith('.js')) {
         return transformWithEsbuild(code, file, { loader: 'jsx', jsx: 'automatic', jsxDev: true }, map ?? undefined);
       }
-      if (map) return { code, map };
+      if (map || annotations) return { code, map: map ?? null };
     },
     async hotUpdate({ file, modules, timestamp }) {
       if (this.environment.name !== 'client' || !inside(workspace, file) || inside(artifacts, file) ||
@@ -205,7 +209,7 @@ export async function startBundler(context: ProjectContext): Promise<WebBundler>
       logLevel: 'error', clearScreen: false,
       plugins: [
         runtime, tsconfigPaths({ loose: true }),
-        react({ exclude: [previewExtension, clientId, normalizePath(cacheDir) + '/**'] }), inspector.dataSets,
+        react({ exclude: [previewExtension, storybookPreview, clientId, normalizePath(cacheDir) + '/**'] }), inspector.dataSets,
       ],
       resolve: { alias: [...await projectMocks(root), { find: /^react-native$/, replacement: 'react-native-web' }], extensions, dedupe: ['react', 'react-dom', 'react-native-web'] },
       define: { __DEV__: true },
@@ -239,10 +243,13 @@ export async function startBundler(context: ProjectContext): Promise<WebBundler>
         const source = await realpath(path.resolve(root, preview.source.file));
         if (!inside(root, source) || !previewExtension.test(source)) throw new WebError('INVALID_PREVIEW', 'Expected a project-relative .preview.tsx or .preview.jsx file.');
         const provider = path.join(root, 'prevue.providers.tsx');
+        const annotations = preview.format === 'csf' ? await storybookProjectPreview(root) : undefined;
+        if (annotations) projectModules.add(normalizePath(annotations));
         return {
           previewId: preview.id, generation, revision: sourceRevision,
           format: preview.format, exportName: preview.source.exportName, moduleUrl: projectUrl(source),
           storyTitle: preview.format === 'csf' ? preview.source.file.replace(/\.stories\.[jt]sx$/, '') : undefined,
+          projectAnnotationsUrl: annotations ? projectUrl(annotations) : undefined,
           providerUrl: existsSync(provider) ? projectUrl(provider) : undefined,
         };
       },

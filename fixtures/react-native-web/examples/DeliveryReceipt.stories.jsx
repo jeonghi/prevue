@@ -36,8 +36,8 @@ function ReceiptFrame(Story, { parameters }) {
 export default {
   title: '운송/인수증',
   component: DeliveryReceipt,
-  args: { origin: '부산', destination: '서울', cargo: '1톤 카고', reference: 'SD-2714' },
-  parameters: { layout: 'fullscreen', delivery: { depot: '부산 배차실', shift: '주간 운송' } },
+  args: { origin: '부산', destination: '서울', cargo: '1톤 카고' },
+  parameters: { layout: 'fullscreen', delivery: { shift: '주간 운송' } },
   decorators: [ReceiptFrame],
 };
 

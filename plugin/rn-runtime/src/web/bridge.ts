@@ -5,6 +5,7 @@ export interface WebRequest {
   exportName: string;
   format?: 'csf';
   storyTitle?: string;
+  projectAnnotationsUrl?: string;
   moduleUrl: string;
   providerUrl?: string;
   generation: number;
