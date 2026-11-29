@@ -31,3 +31,5 @@ The original Apache-2.0 license and NOTICE remain in the root and plugin. Direct
 | Ordinary RN screen in Release | [iOS release](../assets/react-native/brownfield/ios-release.png) | [Android release](../assets/react-native/brownfield/android-release.png) |
 
 The host preserves its native header while an RN child renders beneath it. The [device harness](../tests/react-native/device.md) exercises normal navigation, the Debug-only launch request and the same request against the installed Release app. This is a local shipment fixture with its own data. A production Sendy app was outside the verification environment.
+
+Two worktrees also opened the shipment fixture on separate devices. Android rejected a second owner, and iOS produced a fresh image and tree after the Android session stopped. The device report includes host and app memory, Android before/after timings and pixel and tree comparisons for five interaction states. [Measurements](react-native-benchmarks.md) · [Raw samples](../assets/react-native/native-benchmarks-2026-11-29.json)

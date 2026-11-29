@@ -1,0 +1,508 @@
+{
+  "date": "2026-11-29",
+  "units": "milliseconds unless labeled otherwise",
+  "host": {
+    "chip": "Apple M4 Pro",
+    "logicalCpu": 14,
+    "ramGiB": 48,
+    "os": "macOS 27.2.1 (26B131)",
+    "node": "26.7.0"
+  },
+  "fixture": {
+    "project": "fixtures/react-native-bare",
+    "screen": "Shipment.preview.tsx",
+    "screenSha256": "dff7ee8e10dc54371335ad02cf00658f4d79b9f96f8efe6928f8be461701c30e",
+    "react": "19.1.1",
+    "reactNative": "0.82.1",
+    "application": "com.prevue.nativefixture",
+    "build": "Debug",
+    "refresh": "temporary Revision.preview.tsx with distinct Text values inside the same project"
+  },
+  "devices": {
+    "android": {
+      "avd": "PrevueNativeFixture",
+      "serial": "emulator-5564",
+      "api": 36,
+      "abi": "arm64-v8a",
+      "width": 1080,
+      "height": 2400
+    },
+    "ios": {
+      "model": "iPhone Duo",
+      "name": "Prevue Native Fixture",
+      "runtime": "27.2",
+      "width": 1398,
+      "height": 2034
+    }
+  },
+  "runtimeRevisions": {
+    "androidBefore": "4827ebca8d8040bd2feb3a093adff3c7c697c1cb",
+    "androidAfter": "f56487a01ccb215d4b5dc2f9dd9da8e385113c02",
+    "ios": "f56487a01ccb215d4b5dc2f9dd9da8e385113c02"
+  },
+  "method": {
+    "androidRunOrder": [
+      "androidAfter[0]",
+      "androidBefore[0]",
+      "androidBefore[1]",
+      "androidAfter[1]"
+    ],
+    "perBlock": "10 fresh warm renders, 10 distinct source writes and 10 full input sequences. Refresh and input start independent daemons. The same boot, Debug install, fixture and Metro disk cache are used throughout each Android comparison.",
+    "latency": "Warm and input measure CLI process start through the response containing fresh PNG and accessibility tree paths. Save measures from before the TSX write through the wait response for that generation. Each artifact is read and checked after stopping the timer. Type times the ASCII Dock B command on both devices. iOS also types a Korean prefix before that command.",
+    "percentiles": "Nearest rank, 1-based ceil(n*p), pooled by revision for Android. All successful timed repetitions are retained.",
+    "iosInputSetup": "The first input attempt could not tap through a stale simulator HID connection. The fixture-only connection was re-established before the full ten successful input sequences."
+  },
+  "latencyMs": {
+    "androidBefore": {
+      "summary": {
+        "warm": {
+          "n": 20,
+          "p50": 2523,
+          "p95": 2891
+        },
+        "rendererCapture": {
+          "n": 20,
+          "p50": 2152,
+          "p95": 2353
+        },
+        "save": {
+          "n": 20,
+          "p50": 2391,
+          "p95": 2413
+        },
+        "tap": {
+          "n": 20,
+          "p50": 2558,
+          "p95": 2682
+        },
+        "type": {
+          "n": 20,
+          "p50": 2655,
+          "p95": 2737
+        },
+        "reset": {
+          "n": 20,
+          "p50": 2662,
+          "p95": 2739
+        },
+        "scroll": {
+          "n": 20,
+          "p50": 3037,
+          "p95": 3687
+        }
+      },
+      "blocks": [
+        {
+          "samples": {
+            "warm": [2491, 2565, 2512, 2523, 2508, 2546, 2492, 2522, 2514, 2519],
+            "rendererCapture": [2128, 2194, 2150, 2158, 2142, 2170, 2135, 2152, 2152, 2152],
+            "save": [2423, 2406, 2361, 2386, 2385, 2377, 2391, 2410, 2396, 2392],
+            "tap": [2682, 2579, 2559, 2543, 2545, 2535, 2577, 2569, 2552, 2558],
+            "type": [2696, 2651, 2691, 2615, 2640, 2648, 2646, 2642, 2687, 2655],
+            "reset": [2674, 2629, 2633, 2692, 2621, 2616, 2621, 2679, 2683, 2700],
+            "scroll": [3040, 2994, 3687, 3022, 3037, 2972, 3012, 3044, 3033, 3724]
+          },
+          "refreshGenerations": {
+            "before": 3,
+            "edited": 13,
+            "broken": 14,
+            "recovered": 15,
+            "error": "RUNTIME_FAILED"
+          }
+        },
+        {
+          "samples": {
+            "warm": [2571, 2723, 3048, 2891, 2548, 2505, 2525, 2514, 2561, 2532],
+            "rendererCapture": [2181, 2277, 2463, 2353, 2162, 2132, 2147, 2147, 2168, 2158],
+            "save": [2399, 2402, 2386, 2367, 2393, 2413, 2402, 2391, 2388, 2383],
+            "tap": [2634, 2600, 2547, 2590, 2555, 2739, 2557, 2598, 2540, 2524],
+            "type": [2703, 2689, 2717, 2634, 2737, 2952, 2706, 2714, 2630, 2652],
+            "reset": [2713, 2739, 2660, 2663, 2600, 2723, 2662, 2635, 2601, 3212],
+            "scroll": [3106, 3625, 2982, 3020, 3038, 3022, 3195, 3108, 2971, 3240]
+          },
+          "refreshGenerations": {
+            "before": 3,
+            "edited": 13,
+            "broken": 14,
+            "recovered": 15,
+            "error": "RUNTIME_FAILED"
+          }
+        }
+      ]
+    },
+    "androidAfter": {
+      "summary": {
+        "warm": {
+          "n": 20,
+          "p50": 1668,
+          "p95": 1706
+        },
+        "rendererCapture": {
+          "n": 20,
+          "p50": 1285,
+          "p95": 1319
+        },
+        "save": {
+          "n": 20,
+          "p50": 1520,
+          "p95": 1704
+        },
+        "tap": {
+          "n": 20,
+          "p50": 1692,
+          "p95": 1822
+        },
+        "type": {
+          "n": 20,
+          "p50": 1861,
+          "p95": 2301
+        },
+        "reset": {
+          "n": 20,
+          "p50": 1810,
+          "p95": 2714
+        },
+        "scroll": {
+          "n": 20,
+          "p50": 2189,
+          "p95": 3380
+        }
+      },
+      "blocks": [
+        {
+          "samples": {
+            "warm": [1706, 1663, 1685, 1651, 1666, 1687, 1656, 1654, 1666, 1666],
+            "rendererCapture": [1323, 1281, 1300, 1274, 1288, 1285, 1270, 1278, 1290, 1284],
+            "save": [1723, 1548, 1547, 1542, 1656, 1522, 1493, 1704, 1585, 1508],
+            "tap": [1739, 1719, 1701, 1695, 2126, 1795, 1692, 1680, 1689, 1822],
+            "type": [2217, 1846, 1909, 3083, 1983, 1925, 2023, 1800, 1831, 2301],
+            "reset": [1947, 1851, 1799, 2714, 1857, 1823, 1847, 1776, 1834, 2758],
+            "scroll": [2412, 2167, 2179, 3380, 2327, 2372, 2162, 2189, 2383, 4063]
+          },
+          "refreshGenerations": {
+            "before": 3,
+            "edited": 13,
+            "broken": 14,
+            "recovered": 15,
+            "error": "RUNTIME_FAILED"
+          }
+        },
+        {
+          "samples": {
+            "warm": [1722, 1677, 1668, 1680, 1662, 1653, 1683, 1684, 1675, 1687],
+            "rendererCapture": [1319, 1292, 1288, 1296, 1278, 1282, 1278, 1299, 1281, 1301],
+            "save": [1506, 1520, 1525, 1554, 1510, 1506, 1511, 1486, 1505, 1516],
+            "tap": [1809, 1690, 1660, 1672, 1683, 1666, 1674, 1690, 1704, 1705],
+            "type": [1784, 1889, 1884, 1823, 1812, 1846, 1864, 1861, 1859, 1784],
+            "reset": [1857, 1770, 1797, 1810, 1796, 1754, 1808, 1773, 1806, 1822],
+            "scroll": [2199, 2163, 2148, 2263, 2346, 2182, 2180, 2159, 2169, 2260]
+          },
+          "refreshGenerations": {
+            "before": 3,
+            "edited": 13,
+            "broken": 14,
+            "recovered": 15,
+            "error": "RUNTIME_FAILED"
+          }
+        }
+      ]
+    },
+    "ios": {
+      "summary": {
+        "warm": {
+          "n": 10,
+          "p50": 968,
+          "p95": 989
+        },
+        "rendererCapture": {
+          "n": 10,
+          "p50": 598,
+          "p95": 623
+        },
+        "save": {
+          "n": 10,
+          "p50": 784,
+          "p95": 821
+        },
+        "tap": {
+          "n": 10,
+          "p50": 1183,
+          "p95": 1529
+        },
+        "type": {
+          "n": 10,
+          "p50": 1352,
+          "p95": 2412
+        },
+        "reset": {
+          "n": 10,
+          "p50": 1005,
+          "p95": 1473
+        },
+        "scroll": {
+          "n": 10,
+          "p50": 1582,
+          "p95": 1732
+        }
+      },
+      "blocks": [
+        {
+          "samples": {
+            "warm": [956, 974, 989, 974, 975, 983, 937, 948, 968, 957],
+            "rendererCapture": [587, 593, 599, 603, 601, 623, 562, 580, 610, 598],
+            "save": [781, 775, 809, 796, 784, 796, 761, 784, 796, 821],
+            "tap": [1183, 1155, 1156, 1146, 1136, 1186, 1186, 1190, 1529, 1201],
+            "type": [1286, 1331, 1297, 1361, 1373, 1362, 1352, 1356, 2412, 1319],
+            "reset": [1004, 970, 975, 1003, 1022, 1005, 1069, 1100, 1473, 1050],
+            "scroll": [1576, 1577, 1582, 1579, 1560, 1725, 1628, 1732, 1697, 1628]
+          },
+          "refreshGenerations": {
+            "before": 3,
+            "edited": 13,
+            "broken": 14,
+            "recovered": 15,
+            "error": "RUNTIME_FAILED"
+          }
+        }
+      ]
+    }
+  },
+  "androidTimedStateComparisons": [
+    {
+      "initial": {
+        "treeEqual": true,
+        "beforeTreeSha256": "ee9e7244dbdf2df11fbf3fdca19ddf348590d6910a0bfb397be66e308e2590d3",
+        "afterTreeSha256": "ee9e7244dbdf2df11fbf3fdca19ddf348590d6910a0bfb397be66e308e2590d3",
+        "immediatePngPixelDiff": {
+          "count": 524,
+          "boundsExclusive": [105, 52, 145, 80]
+        }
+      },
+      "tapped": {
+        "treeEqual": true,
+        "beforeTreeSha256": "025f513a1cf351cae1ff7ca650d621a452694d1d1c59e30d04ff9608f3463292",
+        "afterTreeSha256": "025f513a1cf351cae1ff7ca650d621a452694d1d1c59e30d04ff9608f3463292",
+        "immediatePngPixelDiff": {
+          "count": 595,
+          "boundsExclusive": [105, 52, 948, 80]
+        }
+      },
+      "typed": {
+        "treeEqual": true,
+        "beforeTreeSha256": "5bb510c1102417dd02c06d6a7734d86040df9e4398f8126995480cad74f0108b",
+        "afterTreeSha256": "5bb510c1102417dd02c06d6a7734d86040df9e4398f8126995480cad74f0108b",
+        "immediatePngPixelDiff": {
+          "count": 242,
+          "boundsExclusive": [127, 52, 948, 80]
+        }
+      },
+      "reset": {
+        "treeEqual": true,
+        "beforeTreeSha256": "ee9e7244dbdf2df11fbf3fdca19ddf348590d6910a0bfb397be66e308e2590d3",
+        "afterTreeSha256": "ee9e7244dbdf2df11fbf3fdca19ddf348590d6910a0bfb397be66e308e2590d3",
+        "immediatePngPixelDiff": {
+          "count": 648705,
+          "boundsExclusive": [0, 52, 1080, 2400]
+        }
+      },
+      "scrolled": {
+        "treeEqual": true,
+        "beforeTreeSha256": "6fc23c6c348fe1e022dd2fe6024c4b16875924bac03f770bf8abd0a379e290cb",
+        "afterTreeSha256": "6fc23c6c348fe1e022dd2fe6024c4b16875924bac03f770bf8abd0a379e290cb",
+        "immediatePngPixelDiff": {
+          "count": 41357,
+          "boundsExclusive": [4, 52, 1080, 2337]
+        }
+      }
+    },
+    {
+      "initial": {
+        "treeEqual": true,
+        "beforeTreeSha256": "ee9e7244dbdf2df11fbf3fdca19ddf348590d6910a0bfb397be66e308e2590d3",
+        "afterTreeSha256": "ee9e7244dbdf2df11fbf3fdca19ddf348590d6910a0bfb397be66e308e2590d3",
+        "immediatePngPixelDiff": {
+          "count": 436,
+          "boundsExclusive": [127, 52, 958, 80]
+        }
+      },
+      "tapped": {
+        "treeEqual": true,
+        "beforeTreeSha256": "025f513a1cf351cae1ff7ca650d621a452694d1d1c59e30d04ff9608f3463292",
+        "afterTreeSha256": "025f513a1cf351cae1ff7ca650d621a452694d1d1c59e30d04ff9608f3463292",
+        "immediatePngPixelDiff": {
+          "count": 308,
+          "boundsExclusive": [125, 52, 145, 79]
+        }
+      },
+      "typed": {
+        "treeEqual": true,
+        "beforeTreeSha256": "5bb510c1102417dd02c06d6a7734d86040df9e4398f8126995480cad74f0108b",
+        "afterTreeSha256": "5bb510c1102417dd02c06d6a7734d86040df9e4398f8126995480cad74f0108b",
+        "immediatePngPixelDiff": {
+          "count": 308,
+          "boundsExclusive": [125, 52, 145, 79]
+        }
+      },
+      "reset": {
+        "treeEqual": true,
+        "beforeTreeSha256": "ee9e7244dbdf2df11fbf3fdca19ddf348590d6910a0bfb397be66e308e2590d3",
+        "afterTreeSha256": "ee9e7244dbdf2df11fbf3fdca19ddf348590d6910a0bfb397be66e308e2590d3",
+        "immediatePngPixelDiff": {
+          "count": 648771,
+          "boundsExclusive": [0, 52, 1080, 2400]
+        }
+      },
+      "scrolled": {
+        "treeEqual": true,
+        "beforeTreeSha256": "6fc23c6c348fe1e022dd2fe6024c4b16875924bac03f770bf8abd0a379e290cb",
+        "afterTreeSha256": "6fc23c6c348fe1e022dd2fe6024c4b16875924bac03f770bf8abd0a379e290cb",
+        "immediatePngPixelDiff": {
+          "count": 40774,
+          "boundsExclusive": [65, 52, 1080, 2133]
+        }
+      }
+    }
+  ],
+  "androidSettledStateComparisons": {
+    "initial": {
+      "before": {
+        "pngSha256": "e3678417f769856c76ab483f850402b9353bccb06d102d08fae3fdc1264db2a7",
+        "treeSha256": "ee9e7244dbdf2df11fbf3fdca19ddf348590d6910a0bfb397be66e308e2590d3",
+        "referenceXmlSha256": "d460d60752539406977b11890947849f3b4804d77eeb59563f829fafa8c43d3d"
+      },
+      "after": {
+        "pngSha256": "ef62a18e7cb2bc491aa4c5d0f395ea1d4c33533cd2a5fb46032355be5a19c7bf",
+        "treeSha256": "ee9e7244dbdf2df11fbf3fdca19ddf348590d6910a0bfb397be66e308e2590d3",
+        "referenceXmlSha256": "d460d60752539406977b11890947849f3b4804d77eeb59563f829fafa8c43d3d"
+      },
+      "treeEqualBetweenRevisions": true,
+      "pngPixelDiffBetweenRevisions": {
+        "count": 384,
+        "boundsExclusive": [126, 52, 953, 80]
+      }
+    },
+    "tapped": {
+      "before": {
+        "pngSha256": "fba79e1edea32baa28c9401f2de4a51d7d680f4ffa6a30bab8b7d3f0e4d58c96",
+        "treeSha256": "025f513a1cf351cae1ff7ca650d621a452694d1d1c59e30d04ff9608f3463292",
+        "referenceXmlSha256": "2d8738b7994700faaad41eda7034c459a4ac70d2f616720caa4b83d0e103d82a"
+      },
+      "after": {
+        "pngSha256": "e0a4c0da1982ab7235ec03822738ea4b667f2910e0eeac9e4cfde67009c742ce",
+        "treeSha256": "025f513a1cf351cae1ff7ca650d621a452694d1d1c59e30d04ff9608f3463292",
+        "referenceXmlSha256": "2d8738b7994700faaad41eda7034c459a4ac70d2f616720caa4b83d0e103d82a"
+      },
+      "treeEqualBetweenRevisions": true,
+      "pngPixelDiffBetweenRevisions": {
+        "count": 334,
+        "boundsExclusive": [126, 52, 948, 80]
+      }
+    },
+    "typed": {
+      "before": {
+        "pngSha256": "9297b86d871256374ea3472645417dd28fdd744db28b57e8bf697e29575c4925",
+        "treeSha256": "5bb510c1102417dd02c06d6a7734d86040df9e4398f8126995480cad74f0108b",
+        "referenceXmlSha256": "f5e8eebfddee1cf29e49d57c991119888e699258b509196b784ae800e17810b0"
+      },
+      "after": {
+        "pngSha256": "fd7a8199371f7606a3af9bf0d498db1bcbd8d5dc101d121753d4a109917d98b4",
+        "treeSha256": "5bb510c1102417dd02c06d6a7734d86040df9e4398f8126995480cad74f0108b",
+        "referenceXmlSha256": "f5e8eebfddee1cf29e49d57c991119888e699258b509196b784ae800e17810b0"
+      },
+      "treeEqualBetweenRevisions": true,
+      "pngPixelDiffBetweenRevisions": {
+        "count": 284,
+        "boundsExclusive": [126, 52, 948, 80]
+      }
+    },
+    "reset": {
+      "before": {
+        "pngSha256": "fd2719971e41284f7c720c7804ba2f20d986eb717903eb4dc9fa0fa56f41298c",
+        "treeSha256": "ee9e7244dbdf2df11fbf3fdca19ddf348590d6910a0bfb397be66e308e2590d3",
+        "referenceXmlSha256": "d460d60752539406977b11890947849f3b4804d77eeb59563f829fafa8c43d3d"
+      },
+      "after": {
+        "pngSha256": "59f6c8f195e2a61e4fac42cceb9a769c4398ec6f531599a37288bf9771f23ba5",
+        "treeSha256": "ee9e7244dbdf2df11fbf3fdca19ddf348590d6910a0bfb397be66e308e2590d3",
+        "referenceXmlSha256": "d460d60752539406977b11890947849f3b4804d77eeb59563f829fafa8c43d3d"
+      },
+      "treeEqualBetweenRevisions": true,
+      "pngPixelDiffBetweenRevisions": {
+        "count": 486,
+        "boundsExclusive": [126, 52, 963, 80]
+      }
+    },
+    "scrolled": {
+      "before": {
+        "pngSha256": "ed215e0e7cd90b0374b10da0b59537901a784f9b1664295a49d40c4c3d0e091f",
+        "treeSha256": "6fc23c6c348fe1e022dd2fe6024c4b16875924bac03f770bf8abd0a379e290cb",
+        "referenceXmlSha256": "de1797c294874547765d2f7b399acbc17991b2ccbbc7b5109fff6dae1ccd6ef6"
+      },
+      "after": {
+        "pngSha256": "e5b74e12c9ee0b17a5a363ec751d23e2d4bb2f3751b4b90b9ef11630ef3a0963",
+        "treeSha256": "6fc23c6c348fe1e022dd2fe6024c4b16875924bac03f770bf8abd0a379e290cb",
+        "referenceXmlSha256": "de1797c294874547765d2f7b399acbc17991b2ccbbc7b5109fff6dae1ccd6ef6"
+      },
+      "treeEqualBetweenRevisions": true,
+      "pngPixelDiffBetweenRevisions": {
+        "count": 509,
+        "boundsExclusive": [126, 52, 963, 80]
+      }
+    }
+  },
+  "verification": {
+    "eachTimedFrame": "Fresh PNG and tree; dimensions and text verified. Each warm capture has distinct image and tree paths for the focused preview and generation. Each source edit has distinct artifact paths, new visible text and a different PNG. Syntax errors retained the full last-good PNG and recovery reached the next generation.",
+    "androidReference": "For each revision and each settled interaction state the renderer PNG equaled an independent adb exec-out screencap -p byte for byte and the entire tree equaled a separate UI Automator file dump. Cross-revision pixel differences include the live status bar and other visible OS changes. Bounding boxes use exclusive right and bottom edges. All five settled pairs differed only in status bar rows 52–79. One independent check on the after/typed screen observed different framebuffer bytes between captures; repeating the strict check on a new frame matched. This extra reference capture was outside the timing sample. The separately timed reset and scroll captures can include the soft keyboard and scroll animations."
+  },
+  "memoryKiB": {
+    "method": "One host process snapshot per scenario. Sum of process RSS for the union of daemon descendant trees including Metro. Shared pages may be counted in multiple process RSS values. Android app RSS/PSS from dumpsys meminfo; iOS app RSS from the selected simulator application PID. App values reported separately.",
+    "androidOnly": {
+      "sessions": [
+        {
+          "platform": "android",
+          "appId": "com.prevue.nativefixture",
+          "daemonTreeRssKiB": 715024,
+          "appPssKiB": 177270,
+          "appRssKiB": 270528
+        }
+      ],
+      "totalDaemonTreeRssKiB": 715024
+    },
+    "androidAndIos": {
+      "sessions": [
+        {
+          "platform": "android",
+          "appId": "com.prevue.nativefixture",
+          "daemonTreeRssKiB": 238864,
+          "appPssKiB": 183046,
+          "appRssKiB": 278248
+        },
+        {
+          "platform": "ios",
+          "appId": "com.prevue.nativefixture",
+          "daemonTreeRssKiB": 1630320,
+          "appRssKiB": 428400
+        }
+      ],
+      "totalDaemonTreeRssKiB": 1869184
+    },
+    "iosAfterAndroidStop": {
+      "sessions": [
+        {
+          "platform": "ios",
+          "appId": "com.prevue.nativefixture",
+          "daemonTreeRssKiB": 1620848,
+          "appRssKiB": 430272
+        }
+      ],
+      "totalDaemonTreeRssKiB": 1620848
+    }
+  },
+  "worktreeDeviceLease": {
+    "sameAndroidDeviceFromSecondWorktree": "NATIVE_DEVICE_BUSY",
+    "androidOwnerReturnedFreshFrame": true,
+    "iosSurvivorReturnedFreshFrameAfterAndroidStop": true,
+    "iosGeneration": 1,
+    "androidGeneration": 1
+  }
+}
