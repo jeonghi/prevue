@@ -53,6 +53,7 @@ export async function startBundler(context: ProjectContext): Promise<WebBundler>
   const clientId = id('client.jsx');
   const revisionId = id('revision.jsx');
   const treeId = id('tree.js');
+  const storiesId = id('stories.jsx');
   const sdkId = id('sdk.js');
   const inspector = createHostInspector();
   const saves = new SavedFiles();
@@ -111,10 +112,12 @@ export async function startBundler(context: ProjectContext): Promise<WebBundler>
       if (source === '/' + internal + '/client.jsx') return clientId;
       if (importer === clientId && source === './revision.jsx') return revisionId;
       if (importer === clientId && source === './tree.js') return treeId;
+      if (importer === clientId && source === './stories.jsx') return storiesId;
     },
     load(moduleId) {
       if (moduleId === clientId) return readFile(new URL('./client.jsx', import.meta.url), 'utf8');
       if (moduleId === treeId) return readFile(new URL('./tree.js', import.meta.url), 'utf8');
+      if (moduleId === storiesId) return readFile(new URL('./stories.jsx', import.meta.url), 'utf8');
       if (moduleId === sdkId) return readFile(existsSync(sdk) ? sdk : projectRequire.resolve('@prevue/react-native'), 'utf8');
       if (moduleId === revisionId) return [
         "import { useLayoutEffect } from 'react';",
@@ -239,6 +242,7 @@ export async function startBundler(context: ProjectContext): Promise<WebBundler>
         return {
           previewId: preview.id, generation, revision: sourceRevision,
           format: preview.format, exportName: preview.source.exportName, moduleUrl: projectUrl(source),
+          storyTitle: preview.format === 'csf' ? preview.source.file.replace(/\.stories\.[jt]sx$/, '') : undefined,
           providerUrl: existsSync(provider) ? projectUrl(provider) : undefined,
         };
       },
