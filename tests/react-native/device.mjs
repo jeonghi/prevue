@@ -4,16 +4,21 @@ import { copyFile, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promi
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs, promisify } from 'node:util';
+import { percentiles } from './metrics.mjs';
 
 const { values, positionals } = parseArgs({ allowPositionals: true, options: {
   refresh: { type: 'boolean' }, 'build-change': { type: 'boolean' }, output: { type: 'string' },
   'warm-runs': { type: 'string', default: '5' }, 'max-warm-p50-ms': { type: 'string' },
+  samples: { type: 'string', default: '1' },
 } });
 const [platform, device] = positionals;
 assert(positionals.length === 2 && ['ios', 'android'].includes(platform) && device,
-  'Usage: node tests/react-native/device.mjs ios|android <explicit device> [--output directory] [--refresh|--build-change] [--warm-runs N] [--max-warm-p50-ms N]');
+  'Usage: node tests/react-native/device.mjs ios|android <explicit device> [--output directory] [--refresh|--build-change] [--samples N] [--warm-runs N] [--max-warm-p50-ms N]');
 assert(!(values.refresh && values['build-change']), 'Choose one check per invocation.');
 const warmRuns = Number(values['warm-runs']);
+const samples = Number(values.samples);
+assert(Number.isSafeInteger(samples) && samples > 0 && (!values['build-change'] || samples === 1),
+  '--samples repeats the interaction or refresh check and must be a positive integer');
 const budget = values['max-warm-p50-ms'] === undefined ? undefined : Number(values['max-warm-p50-ms']);
 assert(Number.isSafeInteger(warmRuns) && warmRuns > 0, '--warm-runs must be a positive integer');
 if (budget !== undefined) assert(Number.isFinite(budget) && budget > 0 && !values.refresh && !values['build-change'],
@@ -74,15 +79,13 @@ async function frame(result, name) {
 
 const shown = await rn(['show', 'Shipment.preview.tsx', '--device', device]);
 const board = shown.result.cards[0];
-let nodes = await frame(board, 'initial');
-assert(hasText(nodes, '부산 → 서울'));
 const report = { platform, device, width: board.width, height: board.height,
   reactNative: JSON.parse(await readFile(path.join(fixture, 'node_modules/react-native/package.json'), 'utf8')).version,
   show: { ...shown.result.timings, elapsedMs: shown.elapsedMs }, warm: [], checks: [] };
 
 async function exercise() {
   const focused = await rn(['focus', '0', '--on']);
-  nodes = await frame(focused.result);
+  let nodes = await frame(focused.result);
   const images = new Set([focused.result.imagePath]);
   const trees = new Set([focused.result.treePath]);
   for (let i = 0; i < warmRuns; i++) {
@@ -97,30 +100,42 @@ async function exercise() {
     trees.add(captured.result.treePath);
     report.warm.push({ elapsedMs: captured.elapsedMs, captureMs: captured.result.durationMs });
   }
+  report.interactionSamples = [];
+  for (let i = 0; i < samples; i++) {
+    if (i > 0) nodes = await frame((await rn(['reset'])).result);
+    report.interactionSamples.push(await exerciseInteraction(nodes));
+  }
+  report.interaction = report.interactionSamples[0];
+  report.checks.push('point', 'selection', 'tap', 'type', 'reset', 'scroll');
+}
+
+async function exerciseInteraction(nodes) {
   const button = findNode(nodes, n => n.testId === 'dispatch-button', 'dispatch-button');
   const tap = center(button);
   const pointed = await rn(['point', ...tap, '--preview', board.previewId]);
   const selected = await rn(['selection']);
   assert.equal(selected.result.node.id, pointed.result.node.id);
   assert.equal(selected.result.previewId, board.previewId);
-  nodes = await frame((await rn(['touch', ...tap])).result, 'tapped');
+  const tapped = await rn(['touch', ...tap]);
+  nodes = await frame(tapped.result, 'tapped');
   assert(hasText(nodes, '배차 요청 완료'), 'Tap must change the shipment status');
-  report.checks.push('point', 'selection', 'tap');
   const input = findNode(nodes, n => n.testId === 'shipment-note', 'shipment-note');
   await rn(['touch', ...center(input)]);
   const text = platform === 'ios' ? '부산 Dock B' : 'Dock B';
   if (platform === 'ios') await rn(['type', '부산 ']);
-  nodes = await frame((await rn(['type', 'Dock B'])).result, 'typed');
+  const typed = await rn(['type', 'Dock B']);
+  nodes = await frame(typed.result, 'typed');
   assert.equal(nodes.find(n => n.testId === 'shipment-note')?.text, text);
   assert(nodes.some(n => n.testId !== 'shipment-note' && n.text === text), 'The React receipt must receive the native input value');
-  nodes = await frame((await rn(['reset'])).result, 'reset');
+  const reset = await rn(['reset']);
+  nodes = await frame(reset.result, 'reset');
   assert(hasText(nodes, '1톤 카고') && !hasText(nodes, text) && !hasText(nodes, '배차 요청 완료'), 'Reset must remount the shipment');
-  report.checks.push('type', 'reset');
   const first = findNode(nodes, n => n.text === '경유지 1', 'first waypoint');
-  nodes = await frame((await rn(['scroll', '1'])).result, 'scrolled');
+  const scrolled = await rn(['scroll', '1']);
+  nodes = await frame(scrolled.result, 'scrolled');
   const next = nodes.find(n => n.text === '경유지 1');
   assert(!next || next.bounds.y < first.bounds.y - 10, 'Expected native scroll offset to change');
-  report.checks.push('scroll');
+  return { tapToImageMs: tapped.elapsedMs, typeToImageMs: typed.elapsedMs, resetToImageMs: reset.elapsedMs, scrollToImageMs: scrolled.elapsedMs };
 }
 
 async function exerciseRefresh() {
@@ -133,18 +148,35 @@ async function exerciseRefresh() {
     await rn(['wait', relative, '--after', String(shown.result.generation), '--timeout', '90']);
     const before = (await rn(['show', relative, '--device', device])).result.cards[0];
     assert(hasText(await frame(before), 'Before edit'));
-    await writeFile(file, source('After edit'));
-    const changed = (await rn(['wait', relative, '--after', String(before.generation), '--timeout', '90'])).result.cards[0];
-    assert(hasText(await frame(changed, 'edited'), 'After edit'));
-    assert(changed.generation > before.generation);
+    let changed = before;
+    let previousPng = await readFile(before.imagePath);
+    const edits = [];
+    for (let i = 0; i < samples; i++) {
+      const label = i === 0 ? 'After edit' : 'After edit ' + (i + 1);
+      const previous = changed;
+      const saved = performance.now();
+      await writeFile(file, source(label));
+      changed = (await rn(['wait', relative, '--after', String(previous.generation), '--timeout', '90'])).result.cards[0];
+      const editToImageMs = Math.round(performance.now() - saved);
+      assert(hasText(await frame(changed, 'edited'), label));
+      assert.equal(changed.previewId, before.previewId);
+      assert(changed.generation > previous.generation && changed.imagePath !== previous.imagePath && changed.treePath !== previous.treePath);
+      const png = await readFile(changed.imagePath);
+      assert(!previousPng.equals(png), 'A text edit must change the screenshot');
+      previousPng = png;
+      edits.push({ generation: changed.generation, editToImageMs });
+    }
     await writeFile(file, source('Broken').replace('render: () =>', 'render: () @'));
     const broken = (await rn(['wait', relative, '--after', String(changed.generation), '--timeout', '90'], true)).result.cards[0];
     assert.equal(broken.status, 'stale');
-    assert(broken.error?.code && broken.imageGeneration < broken.generation);
+    assert(broken.error?.code && broken.imageGeneration === changed.generation && broken.imageGeneration < broken.generation);
+    assert((await readFile(broken.imagePath)).equals(previousPng), 'The error must retain the last verified screenshot');
     await writeFile(file, source('Recovered'));
     const healthy = (await rn(['wait', relative, '--after', String(broken.generation), '--timeout', '90'])).result.cards[0];
     assert(hasText(await frame(healthy, 'recovered'), 'Recovered'));
-    report.refresh = { before: before.generation, edited: changed.generation, broken: broken.generation,
+    assert(healthy.generation > broken.generation && healthy.previewId === before.previewId);
+    report.refresh = { editToImageMs: edits[0].editToImageMs, editToImagePercentilesMs: percentiles(edits.map(e => e.editToImageMs)), edits,
+      before: before.generation, edited: changed.generation, broken: broken.generation,
       recovered: healthy.generation, error: broken.error.code };
     report.checks.push('saved JS/TS/TSX edit', 'error retains previous image', 'recovery');
     await rn(['show', 'Shipment.preview.tsx', '--device', device]);
@@ -166,12 +198,14 @@ async function exerciseNativeChange() {
 }
 
 try {
+  assert(hasText(await frame(board, 'initial'), '부산 → 서울'));
   if (values.refresh) await exerciseRefresh();
   else if (values['build-change']) await exerciseNativeChange();
   else await exercise();
   if (report.warm.length) {
-    const times = report.warm.map(sample => sample.elapsedMs).sort((a, b) => a - b);
-    report.warmCliMs = { p50: times[Math.ceil(times.length * 0.50) - 1], p95: times[Math.ceil(times.length * 0.95) - 1] };
+    report.warmCliMs = percentiles(report.warm.map(sample => sample.elapsedMs));
+    report.interactionPercentiles = Object.fromEntries(Object.keys(report.interaction).map(key =>
+      [key, percentiles(report.interactionSamples.map(sample => sample[key]))]));
   }
   const name = values.refresh ? 'refresh' : values['build-change'] ? 'build-change' : 'device';
   await writeFile(path.join(output, name + '-report.json'), JSON.stringify(report, null, 2) + '\n');

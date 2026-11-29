@@ -1,17 +1,15 @@
-import { execFileSync } from 'node:child_process';
 import { readdir, readFile, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { performance } from 'node:perf_hooks';
 import { center, fixture, projects, treeNodes } from './projects.mjs';
+import { percentiles, processMemory, treeRssKiB } from './metrics.mjs';
 
 const repeats=Number(process.argv[2] ?? 10);
 if (!Number.isInteger(repeats) || repeats<1) throw Error('Supply a positive repetition count');
 const millis=async fn=>{const start=performance.now();const value=await fn();return {ms:Math.round(performance.now()-start),value};};
 function stats(samples) {
-  const ordered=[...samples].sort((a,b)=>a-b);
-  const q=p=>ordered[Math.ceil(p*ordered.length)-1];
-  return {n:samples.length,p50:q(.5),p95:q(.95),samples};
+  return { n: samples.length, ...percentiles(samples), samples };
 }
 async function rss(home) {
   const pids=new Set();
@@ -19,10 +17,7 @@ async function rss(home) {
     const file=path.join(home,'rn',id,'web','instance.json');
     const record=await readFile(file,'utf8').then(JSON.parse,()=>null);if(record) pids.add(record.pid);
   }
-  const rows=execFileSync('ps',['-axo','pid=,ppid=,rss='],{encoding:'utf8'}).trim().split('\n').map(row=>row.trim().split(/\s+/).map(Number));
-  let added=true;
-  while(added) {added=false;for(const [id,parent] of rows) if(pids.has(parent)&&!pids.has(id)){pids.add(id);added=true;}}
-  return Math.round(rows.reduce((total,[id,,kb])=>total+(pids.has(id)?kb:0),0)/1024);
+  return Math.round(treeRssKiB(processMemory(), pids) / 1024);
 }
 const suite=await projects(3);
 try {
