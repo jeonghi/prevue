@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { getRefreshReg } from '/@react-refresh';
 import { Revision } from './revision.jsx';
 import { inspectDocument } from './tree.js';
+import { storyDefinition } from './stories.jsx';
 
 const root = createRoot(document.getElementById('prevue-root'));
 let appliedRevision = -1;
@@ -112,41 +113,27 @@ async function reply(operation) {
   }
 }
 
-function storyDefinition(module, exportName) {
-  const meta = module.default;
-  const story = module[exportName];
-  if (!meta || !story) throw fault('INVALID_STORY', 'CSF needs default meta and a named story');
-  const supportedMeta = ['title', 'id', 'component', 'args', 'render'];
-  const supportedStory = ['name', 'args', 'render'];
-  for (const [annotations, supported] of [[meta, supportedMeta], [story, supportedStory]]) {
-    const key = Object.keys(annotations).find(name => !supported.includes(name));
-    if (key) throw fault('UNSUPPORTED_STORY', 'Unsupported CSF annotation: ' + key);
-  }
-  const args = { ...meta.args, ...story.args };
-  const render = (typeof story === 'function' ? story : story.render) ?? meta.render;
-  if (render?.length > 1) throw fault('UNSUPPORTED_STORY', 'CSF render context is unavailable');
-  if (!render && !meta.component) throw fault('INVALID_STORY', 'CSF needs either a render function or meta.component');
-  return { props: args, render: render ?? (props => React.createElement(meta.component, props)) };
-}
-
 async function apply(request, reset) {
   if (reset || lastError || request.previewId !== current?.request.previewId) mount++;
   lastError = undefined;
   // Vite's accept callbacks register the new provider families before React
   // commits the revision marker. Preserve that ordering for the live tree.
   await waitForRevision(request.revision);
-  let module, providers;
+  let module, providers, project;
   try {
     // Import the exact HMR URL. Vite adds ?import to a dynamic relative URL,
     // which would evaluate a second instance of this module and its providers.
-    [module, providers] = await deadline(Promise.all([
-      import(/* @vite-ignore */ new URL(request.moduleUrl, location.href).href),
-      request.providerUrl ? import(/* @vite-ignore */ new URL(request.providerUrl, location.href).href) : undefined,
-    ]), 'Loading the preview module timed out.');
+    const load = url => import(/* @vite-ignore */ new URL(url, location.href).href);
+    [module, providers, project] = await deadline((async () => {
+      // Project preview modules can install styles and other browser fixtures
+      // that the CSF file expects when its top-level declarations run.
+      const annotations = request.projectAnnotationsUrl ? await load(request.projectAnnotationsUrl) : undefined;
+      return Promise.all([load(request.moduleUrl), request.providerUrl ? load(request.providerUrl) : undefined, annotations]);
+    })(), 'Loading the preview module timed out.');
   } catch (error) {
     throw fault('WEB_BUNDLE_FAILED', error.message);
   }
-  const definition = request.format === 'csf' ? storyDefinition(module, request.exportName) : module[request.exportName];
+  const definition = request.format === 'csf' ? storyDefinition(module, request, project) : module[request.exportName];
   if (!definition || typeof definition.render !== 'function') {
     throw fault('INVALID_PREVIEW', 'Export ' + request.exportName + ' has no render function.');
   }

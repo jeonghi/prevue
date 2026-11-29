@@ -4,6 +4,8 @@ export interface WebRequest {
   previewId: string;
   exportName: string;
   format?: 'csf';
+  storyTitle?: string;
+  projectAnnotationsUrl?: string;
   moduleUrl: string;
   providerUrl?: string;
   generation: number;
